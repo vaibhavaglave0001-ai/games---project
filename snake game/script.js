@@ -17,7 +17,7 @@ const pauseScreen = document.getElementById("pauseScreen");
 const gameOverScreen = document.getElementById("gameOverScreen");
 const difficultyButtons = document.querySelectorAll(".difficulty-btn");
 const boardWrap = document.querySelector(".board-wrap");
-const mobileLayout = window.matchMedia("(max-width: 767px)");
+const mobileLayout = window.matchMedia("(max-width: 768px), (max-width: 960px) and (max-height: 480px)");
 
 const touchButtons = {
   up: document.getElementById("upBtn"),
