@@ -4,9 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Snake Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="mobile-home">
   <main class="app-shell">
     <section class="game-header" aria-label="Game status">
       <div class="brand">
@@ -75,17 +78,9 @@
           <h2>Game Over</h2>
           <p id="finalScore">Your score is 0.</p>
           <button id="playAgainBtn" type="button">Play Again</button>
+          <button id="homeBtn" class="mobile-home-btn" type="button">Home</button>
         </div>
       </section>
-    </section>
-
-    <section class="touch-pad" aria-label="Mobile movement controls">
-      <button id="upBtn" type="button" aria-label="Move up">Up</button>
-      <div class="touch-row">
-        <button id="leftBtn" type="button" aria-label="Move left">Left</button>
-        <button id="downBtn" type="button" aria-label="Move down">Down</button>
-        <button id="rightBtn" type="button" aria-label="Move right">Right</button>
-      </div>
     </section>
   </main>
 

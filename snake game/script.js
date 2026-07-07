@@ -10,12 +10,14 @@ const musicBtn = document.getElementById("musicBtn");
 const screenStartBtn = document.getElementById("screenStartBtn");
 const resumeBtn = document.getElementById("resumeBtn");
 const playAgainBtn = document.getElementById("playAgainBtn");
+const homeBtn = document.getElementById("homeBtn");
 const finalScoreEl = document.getElementById("finalScore");
 const startScreen = document.getElementById("startScreen");
 const pauseScreen = document.getElementById("pauseScreen");
 const gameOverScreen = document.getElementById("gameOverScreen");
 const difficultyButtons = document.querySelectorAll(".difficulty-btn");
 const boardWrap = document.querySelector(".board-wrap");
+const mobileLayout = window.matchMedia("(max-width: 767px)");
 
 const touchButtons = {
   up: document.getElementById("upBtn"),
@@ -367,6 +369,39 @@ function showOnlyScreen(screen) {
   });
 }
 
+function setMobileView(view) {
+  if (!mobileLayout.matches) {
+    document.body.classList.remove("mobile-home", "mobile-game");
+    return;
+  }
+
+  document.body.classList.toggle("mobile-home", view === "home");
+  document.body.classList.toggle("mobile-game", view === "game");
+
+  if (view === "game") {
+    requestAnimationFrame(setupCanvas);
+  }
+}
+
+function syncMobileView() {
+  setMobileView(mobileLayout.matches ? "home" : "desktop");
+}
+
+function openMobileGame() {
+  if (mobileLayout.matches) {
+    setMobileView("game");
+  }
+}
+
+function openMobileHome() {
+  if (!mobileLayout.matches) {
+    return;
+  }
+
+  showOnlyScreen(startScreen);
+  setMobileView("home");
+}
+
 // Web Audio creates lightweight sound effects and background music in code.
 function ensureAudioContext() {
   if (!audio.context) {
@@ -475,8 +510,16 @@ function handleKeydown(event) {
   }
 }
 
+function isScreenButtonEvent(event) {
+  return event.target instanceof Element && Boolean(event.target.closest(".screen button"));
+}
+
 // Swipe support mirrors the keyboard directions for phones and tablets.
 function handleSwipeStart(event) {
+  if (!mobileLayout.matches || isScreenButtonEvent(event)) {
+    return;
+  }
+
   if (event.cancelable) {
     event.preventDefault();
   }
@@ -486,6 +529,11 @@ function handleSwipeStart(event) {
 }
 
 function handleSwipeEnd(event) {
+  if (!mobileLayout.matches || isScreenButtonEvent(event)) {
+    state.touchStart = null;
+    return;
+  }
+
   if (event.cancelable) {
     event.preventDefault();
   }
@@ -507,6 +555,10 @@ function handleSwipeEnd(event) {
 }
 
 function stopTouchScroll(event) {
+  if (!mobileLayout.matches || isScreenButtonEvent(event)) {
+    return;
+  }
+
   if (event.cancelable) {
     event.preventDefault();
   }
@@ -524,19 +576,28 @@ difficultyButtons.forEach((button) => {
 });
 
 Object.entries(touchButtons).forEach(([direction, button]) => {
-  button.addEventListener("click", () => setDirection(direction));
+  if (button) {
+    button.addEventListener("click", () => setDirection(direction));
+  }
 });
 
 startBtn.addEventListener("click", resetGame);
+startBtn.addEventListener("click", openMobileGame);
 screenStartBtn.addEventListener("click", resetGame);
 restartBtn.addEventListener("click", resetGame);
 playAgainBtn.addEventListener("click", resetGame);
 pauseBtn.addEventListener("click", togglePause);
 resumeBtn.addEventListener("click", togglePause);
 musicBtn.addEventListener("click", toggleMusic);
+homeBtn.addEventListener("click", openMobileHome);
 
 window.addEventListener("keydown", handleKeydown);
 window.addEventListener("resize", setupCanvas);
+if (typeof mobileLayout.addEventListener === "function") {
+  mobileLayout.addEventListener("change", syncMobileView);
+} else {
+  mobileLayout.addListener(syncMobileView);
+}
 boardWrap.addEventListener("touchstart", handleSwipeStart, { passive: false });
 boardWrap.addEventListener("touchmove", stopTouchScroll, { passive: false });
 boardWrap.addEventListener("touchend", handleSwipeEnd, { passive: false });
@@ -544,3 +605,4 @@ boardWrap.addEventListener("pointerdown", handleSwipeStart);
 boardWrap.addEventListener("pointerup", handleSwipeEnd);
 
 setupCanvas();
+syncMobileView();
